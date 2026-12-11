@@ -19,6 +19,7 @@ use Optios\Tikkie\Request\GetRefundPathVariables;
 use Optios\Tikkie\Request\RequestInterface;
 use Optios\Tikkie\Request\SubscribeWebhookNotificationsRequest;
 use Optios\Tikkie\TikkieApiClient;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class TikkieApiClientTest extends TestCase
@@ -39,15 +40,10 @@ class TikkieApiClientTest extends TestCase
 
         $this->apiKey     = 'some-api-key';
         $this->appToken   = 'some-app-token';
-        $this->httpClient = $this->createMock(Client::class);
+        $this->httpClient = $this->createStub(Client::class);
         $this->useProd    = false;
 
-        $this->tikkieApiClient = new TikkieApiClient(
-            $this->apiKey,
-            $this->appToken,
-            $this->httpClient,
-            $this->useProd
-        );
+        $this->tikkieApiClient = $this->createTikkieApiClient();
     }
 
     public function test(): void
@@ -66,8 +62,7 @@ class TikkieApiClientTest extends TestCase
         );
 
         $clientProperty = new \ReflectionProperty($tikkieApiClient, 'httpClient');
-        $clientProperty->setAccessible(true);
-        $client = $clientProperty->getValue($tikkieApiClient);
+        $client         = $clientProperty->getValue($tikkieApiClient);
 
         $this->assertInstanceOf(Client::class, $client);
     }
@@ -101,7 +96,7 @@ class TikkieApiClientTest extends TestCase
         $request = new CreatePaymentRequest('Some payment request description');
         $request->setAmountInCents(200);
 
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willReturnCallback(function($uri, array $options) {
@@ -152,13 +147,13 @@ class TikkieApiClientTest extends TestCase
         $request = new CreatePaymentRequest('Some payment request description');
         $request->setAmountInCents(200);
 
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -167,7 +162,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetPaymentRequest(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willReturnCallback(function($uri, array $options) {
@@ -214,13 +209,13 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetPaymentRequestException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -229,7 +224,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetAllPaymentRequest(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willReturnCallback(function($uri, array $options) {
@@ -298,13 +293,13 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetAllPaymentRequestException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -313,7 +308,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetAllPaymentsForPaymentRequest(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willReturnCallback(function($uri, array $options) {
@@ -374,13 +369,13 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetAllPaymentsForPaymentRequestException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -391,7 +386,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetPaymentFromPaymentRequest(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willReturnCallback(function($uri, array $options) {
@@ -446,13 +441,13 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetPaymentFromPaymentRequestException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -472,7 +467,7 @@ class TikkieApiClientTest extends TestCase
             200
         );
 
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willReturnCallback(function($uri, array $options) {
@@ -532,13 +527,13 @@ class TikkieApiClientTest extends TestCase
             200
         );
 
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -547,7 +542,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetRefund(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willReturnCallback(function($uri, array $options) {
@@ -596,13 +591,13 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetRefundException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('get')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -615,7 +610,7 @@ class TikkieApiClientTest extends TestCase
     {
         $request = new SubscribeWebhookNotificationsRequest('https://www.mywebsite.com/tikkie/webhook');
 
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willReturnCallback(function($uri, array $options) {
@@ -655,13 +650,13 @@ class TikkieApiClientTest extends TestCase
     {
         $request = new SubscribeWebhookNotificationsRequest('https://www.mywebsite.com/tikkie/webhook');
 
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -670,7 +665,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testDeleteNotificationSubscription(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('delete')
             ->willReturnCallback(function($uri, array $options) {
@@ -696,13 +691,13 @@ class TikkieApiClientTest extends TestCase
 
     public function testDeleteNotificationSubscriptionException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('delete')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
@@ -711,7 +706,7 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetSandboxAppToken(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willReturnCallback(function($uri, array $options) {
@@ -742,16 +737,38 @@ class TikkieApiClientTest extends TestCase
 
     public function testGetSandboxAppTokenException(): void
     {
-        $this->httpClient
+        $this->mockHttpClient()
             ->expects($this->once())
             ->method('post')
             ->willThrowException(new ClientException(
                 'some-message',
-                $this->createMock(Request::class),
-                $this->createMock(Response::class)
+                $this->createStub(Request::class),
+                $this->createStub(Response::class)
             ));
 
         $this->expectException(TikkieApiException::class);
         $this->tikkieApiClient->getSandboxAppToken();
+    }
+
+    /**
+     * @return Client&MockObject
+     */
+    private function mockHttpClient(): MockObject
+    {
+        $httpClient            = $this->createMock(Client::class);
+        $this->httpClient      = $httpClient;
+        $this->tikkieApiClient = $this->createTikkieApiClient();
+
+        return $httpClient;
+    }
+
+    private function createTikkieApiClient(): TikkieApiClient
+    {
+        return new TikkieApiClient(
+            $this->apiKey,
+            $this->appToken,
+            $this->httpClient,
+            $this->useProd
+        );
     }
 }

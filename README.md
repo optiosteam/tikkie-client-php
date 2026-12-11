@@ -11,7 +11,7 @@ API Documentation: https://developer.abnamro.com/api-products/tikkie/reference-d
 
 ## Installation
 
-**Requirement**: PHP version >=7.4
+**Requirement**: PHP version >=8.1
 
 ```
 composer require optiosteam/tikkie-client-php
