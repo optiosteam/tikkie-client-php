@@ -7,28 +7,32 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        operating-system: ['ubuntu-latest']
-        php-versions: ['7.4']
-        phpunit-versions: ['latest']
+        php-versions: ['8.1', '8.2', '8.3', '8.4', '8.5']
+        dependencies: ['highest']
+        include:
+          - php-versions: '8.1'
+            dependencies: 'lowest'
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Setup PHP, with composer and extensions
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-versions }}
-          extensions: mbstring, xml, ctype, iconv, intl, ast
+          extensions: mbstring, xml, ctype, iconv, intl
           coverage: xdebug
 
-      - name: Validate composer.json and composer.lock
-        run: composer validate
+      - name: Validate composer.json
+        run: composer validate --strict
 
       - name: Install dependencies
-        if: steps.composer-cache.outputs.cache-hit != 'true'
-        run: composer install --prefer-dist --no-progress --no-suggest
+        uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
 
       - name: Run phpunit
         run: php vendor/bin/phpunit --stop-on-failure --testsuite unit-tests --coverage-clover clover.xml
@@ -40,8 +44,10 @@ jobs:
         run: php vendor/bin/phpcs src/ tests/ --colors -p
 
       - name: Send test coverage to codecov.io
-        uses: codecov/codecov-action@v2.1.0
+        if: matrix.php-versions == '8.5'
+        uses: codecov/codecov-action@v5
         with:
           files: clover.xml
-          fail_ci_if_error: true # optional (default = false)
-          verbose: true # optional (default = false)
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+          verbose: true

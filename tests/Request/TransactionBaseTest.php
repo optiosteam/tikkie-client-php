@@ -10,27 +10,27 @@ class TransactionBaseTest extends TestCase
 {
     public function testTransactionBase(): void
     {
-        $abstract = $this->getMockForAbstractClass(TransactionBase::class, ['test description']);
+        $abstract = $this->createTransaction('test description');
         $this->assertEquals('test description', $abstract->getDescription());
     }
 
     public function testDescriptionException(): void
     {
         $this->expectException(\LogicException::class);
-        $this->getMockForAbstractClass(
-            TransactionBase::class,
-            ['with a description longer than 35 characters']
-        );
+        $this->createTransaction('with a description longer than 35 characters');
     }
 
     public function testReferenceIdException(): void
     {
-        $abstract = $this->getMockForAbstractClass(
-            TransactionBase::class,
-            ['valid description']
-        );
+        $abstract = $this->createTransaction('valid description');
 
         $this->expectException(\LogicException::class);
         $abstract->setReferenceId('123@');
+    }
+
+    private function createTransaction(string $description): TransactionBase
+    {
+        return new class ($description) extends TransactionBase {
+        };
     }
 }

@@ -8,7 +8,6 @@ use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\RequestOptions;
-use League\Url\Url;
 use Optios\Tikkie\Exception\TikkieApiException;
 use Optios\Tikkie\Request\CreateRefund;
 use Optios\Tikkie\Request\GetAllPaymentsForPaymentRequest;
@@ -96,12 +95,9 @@ class TikkieApiClient
 
     public function getAllPaymentRequests(GetAllPaymentRequests $request): GetAllPaymentRequestsResult
     {
-        $url = Url::createFromUrl($this->getApiEndpointBase() . '/paymentrequests');
-        $url->getQuery()->modify($request->toArray());
-
         try {
             $response = $this->httpClient->get(
-                $url->__toString(),
+                $this->buildUrl('/paymentrequests', $request->toArray()),
                 $this->getRequestOptions()
             );
 
@@ -114,15 +110,12 @@ class TikkieApiClient
     public function getAllPaymentsForPaymentRequest(
         GetAllPaymentsForPaymentRequest $request
     ): GetAllPaymentsForPaymentRequestResult {
-        $url = Url::createFromUrl(
-            $this->getApiEndpointBase() . '/paymentrequests/' . $request->getPaymentRequestToken() . '/payments'
-        );
-
-        $url->getQuery()->modify($request->toArray());
-
         try {
             $response = $this->httpClient->get(
-                $url->__toString(),
+                $this->buildUrl(
+                    '/paymentrequests/' . $request->getPaymentRequestToken() . '/payments',
+                    $request->toArray()
+                ),
                 $this->getRequestOptions()
             );
 
@@ -240,6 +233,11 @@ class TikkieApiClient
     public function getApiEndpointBase(): string
     {
         return ($this->useProd ? self::API_ENDPOINT : self::API_SANDBOX_ENDPOINT) . self::API_VERSION . '/tikkie';
+    }
+
+    private function buildUrl(string $path, array $query): string
+    {
+        return $this->getApiEndpointBase() . $path . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     }
 
     public function getRequestOptions(?RequestInterface $request = null): array

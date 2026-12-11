@@ -30,7 +30,7 @@ class TikkieApiExceptionTest extends TestCase
         $response = $this->createMock(ResponseInterface::class);
         $response->expects($this->once())->method('getBody')->willReturn($body);
 
-        $request = $this->createMock(RequestInterface::class);
+        $request = $this->createStub(RequestInterface::class);
 
         $exception = new ClientException(
             'Test message',
@@ -54,7 +54,7 @@ class TikkieApiExceptionTest extends TestCase
         $response = $this->createMock(ResponseInterface::class);
         $response->expects($this->once())->method('getBody')->willReturn($body);
 
-        $request = $this->createMock(RequestInterface::class);
+        $request = $this->createStub(RequestInterface::class);
 
         $exception = new ClientException(
             'Test message',
@@ -74,7 +74,7 @@ class TikkieApiExceptionTest extends TestCase
         $response = $this->createMock(ResponseInterface::class);
         $response->expects($this->once())->method('getBody')->willReturn($body);
 
-        $request = $this->createMock(RequestInterface::class);
+        $request = $this->createStub(RequestInterface::class);
 
         $exception = new ClientException(
             'Test message',
